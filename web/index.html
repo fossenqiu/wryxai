@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI退款助手</title>
+</head>
+<body>
+
+<h2>创建退款</h2>
+
+<input id="orderId" placeholder="订单ID"><br>
+<input id="amount" placeholder="金额"><br>
+<input id="reason" placeholder="退款理由"><br>
+<button onclick="submitRefund()">提交</button>
+
+<h2>退款列表</h2>
+<button onclick="loadData()">刷新</button>
+
+<ul id="list"></ul>
+
+<script>
+function submitRefund() {
+    fetch('/api/wryx/refund', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            order_id: document.getElementById('orderId').value,
+            amount: parseFloat(document.getElementById('amount').value),
+            reason: document.getElementById('reason').value
+        })
+    }).then(res => res.json()).then(data => {
+        alert("已提交");
+        loadData();
+    });
+}
+
+function loadData() {
+    fetch('/api/wryx/refund')
+    .then(res => res.json())
+    .then(data => {
+        let html = '';
+        data.forEach(item => {
+            html += `<li>
+                订单:${item.order_id} |
+                金额:${item.Amount} |
+                结果:${item.Decision} |
+                AI:${item.AiReason}
+	</li>`;
+        });
+        document.getElementById('list').innerHTML = html;
+    });
+}
+
+loadData();
+</script>
+
+</body>
+</html>
